@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<title>in 的格支配 · 手机端自主练习</title>
+<style>
+:root{
+  --ink:#15181d;
+  --muted:#646c7a;
+  --line:#e2e6ee;
+  --bg:#f5f7fb;
+  --card:#ffffff;
+  --accent:#1d4ed8;
+  --accent-weak:#e9efff;
+  --ok:#15803d;
+  --ok-weak:#e8f7ee;
+  --bad:#c02a21;
+  --bad-weak:#fdeceb;
+  --radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:16px;line-height:1.65;padding-bottom:28px;
+}
+
+/* ===== 顶部：进度 ===== */
+.topbar{position:sticky;top:0;z-index:10;background:rgba(245,247,251,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
+.topbar-in{max-width:680px;margin:0 auto;padding:10px 16px 12px;}
+.bar-row{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.crumb{font-size:11.5px;letter-spacing:.08em;color:var(--muted);}
+.counter{font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-weak);padding:2px 10px;border-radius:999px;}
+.track{margin-top:8px;height:6px;border-radius:999px;background:#dde3ee;overflow:hidden;}
+.fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#60a5fa,#1d4ed8);transition:width .3s ease;}
+
+/* ===== 主体 ===== */
+.page{max-width:680px;margin:0 auto;padding:20px 16px 0;}
+h1{font-size:21px;line-height:1.35;margin:2px 0 6px;letter-spacing:-.01em;}
+.sub{font-size:12.5px;color:var(--muted);margin:0 0 18px;}
+
+.goal{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:18px;}
+.goal h2{font-size:12.5px;letter-spacing:.1em;color:var(--muted);margin:0 0 10px;font-weight:700;}
+.goal p{margin:0 0 12px;font-size:15px;color:#2b3240;}
+.rule{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:9px;}
+.rule li{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;font-size:15px;}
+.chip{flex:0 0 auto;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--accent-weak);color:var(--accent);}
+.g{font-family:Georgia,"Times New Roman",serif;font-size:16px;color:#111827;}
+.tip{font-size:13px;color:var(--muted);margin:0;}
+
+/* ===== 题卡 ===== */
+.quiz{display:block;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px;transition:border-color .2s,box-shadow .2s;}
+.card.ok{border-color:#bfe3cc;}
+.card.bad{border-color:#f1c0bb;}
+.card.missing{border-color:#e88b83;box-shadow:0 0 0 3px rgba(192,42,33,.09);animation:shake .4s ease;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+
+.card-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.no{font-size:13px;font-weight:700;}
+.tag{font-size:11.5px;color:var(--muted);background:#f1f3f8;padding:1px 8px;border-radius:6px;}
+.pill{margin-left:auto;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:#f1f3f8;color:var(--muted);}
+.pill-done{background:var(--accent-weak);color:var(--accent);}
+.pill-ok{background:var(--ok-weak);color:var(--ok);}
+.pill-bad{background:var(--bad-weak);color:var(--bad);}
+
+.ask{font-size:14px;color:#3d4553;margin:0 0 10px;}
+.stem{
+  margin:0;font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.55;
+  background:#f8fafc;border-left:3px solid #c7d2fe;border-radius:0 10px 10px 0;
+  padding:10px 12px;color:#111827;
+}
+
+.opts{display:grid;gap:8px;margin-top:12px;}
+.opt{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  background:#fff;border:1.5px solid var(--line);border-radius:11px;
+  padding:11px 12px;font-size:16px;color:inherit;font-family:inherit;line-height:1.45;
+  cursor:pointer;transition:border-color .15s,background .15s;
+}
+.opt:active{background:#f8fafc;}
+.letter{
+  flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:#eef1f7;color:#4b5563;
+  font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;
+}
+.txt{flex:1 1 auto;min-width:0;font-family:Georgia,"Times New Roman",serif;font-size:16.5px;}
+.mark{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:1px;}
+.ml{font-size:10.5px;color:var(--muted);white-space:nowrap;}
+.mk{font-size:14px;font-weight:700;line-height:1;}
+.mk-ok{color:var(--ok);}
+.mk-bad{color:var(--bad);}
+
+/* 选中 / 判卷着色（顺序不可乱） */
+.opt.is-picked{border-color:var(--accent);background:var(--accent-weak);}
+.opt.is-picked .letter{background:var(--accent);color:#fff;}
+.opt.is-correct{border-color:var(--ok);background:var(--ok-weak);}
+.opt.is-correct .letter{background:var(--ok);color:#fff;}
+.opt.is-correct .ml{color:var(--ok);}
+.opt.is-wrong{border-color:var(--bad);background:var(--bad-weak);}
+.opt.is-wrong .letter{background:var(--bad);color:#fff;}
+.opt.is-wrong .ml{color:var(--bad);}
+
+/* ===== 解析 ===== */
+.explain{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:9px;}
+.ex-row{display:grid;grid-template-columns:58px 1fr;gap:8px;font-size:13.5px;line-height:1.65;}
+.k{font-size:11.5px;font-weight:700;color:var(--muted);padding-top:3px;}
+.v{color:#2b3240;}
+.v b{color:#111827;}
+.list{display:grid;gap:7px;}
+.li{display:block;font-size:13px;color:#404855;background:#f8fafc;border-radius:8px;padding:7px 9px;}
+
+/* ===== 结果与按钮 ===== */
+.actions{padding:6px 0 24px;display:grid;gap:10px;}
+.btn{
+  display:block;width:100%;border:0;border-radius:12px;padding:14px;
+  font-size:16px;font-weight:600;font-family:inherit;cursor:pointer;
+}
+.btn.primary{background:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(29,78,216,.22);}
+.btn.ghost{background:#fff;color:var(--accent);border:1.5px solid #c7d2fe;}
+.fineprint{font-size:12px;color:var(--muted);text-align:center;margin:0;}
+
+.result{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;text-align:center;}
+.result.perfect{border-color:#bfe3cc;background:linear-gradient(180deg,#f3fdf7,#fff);}
+.scoreline{margin:0;display:flex;align-items:baseline;justify-content:center;gap:6px;}
+.big{font-size:40px;font-weight:700;color:var(--accent);line-height:1;}
+.of{font-size:15px;color:var(--muted);}
+.verdict{margin:10px 0 0;font-size:13.5px;color:#3d4553;}
+
+/* ===== 提示条 ===== */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);
+  max-width:86%;background:#1f2937;color:#fff;font-size:13px;line-height:1.5;
+  padding:10px 14px;border-radius:10px;opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s;z-index:50;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部进度 ===== -->
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="bar-row">
+      <span class="crumb">DEUTSCH · A1 GRAMMATIK</span>
+      <span class="counter" id="counter">已答 0 / 5</span>
+    </div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+  </div>
+</header>
+
+<!-- ===== 正文 ===== -->
+<main class="page">
+  <h1>in 的格支配：第三格还是第四格？</h1>
+  <p class="sub">双向介词 · 根据“所在位置 / 移动目的地”选格 · 5 题自主练习</p>
+
+  <section class="goal">
+    <h2>学习目标</h2>
+    <p>学完之后，你能根据句子表达的是<strong>所在位置</strong>还是<strong>移动目的地</strong>，为介词 in 后面的名词选择第三格（Dativ）或第四格（Akkusativ）。</p>
+    <ul class="rule">
+      <li><span class="chip">Wo?</span><span>所在位置 → 第三格：</span><span class="g" lang="de" dir="ltr">Ich bin in der Bibliothek.</span></li>
+      <li><span class="chip">Wohin?</span><span>移动方向 → 第四格：</span><span class="g" lang="de" dir="ltr">Ich gehe in die Bibliothek.</span></li>
+    </ul>
+    <p class="tip">提示：in + dem = im，in + das = ins；阴性名词的第三格用 der。</p>
+  </section>
+
+  <section class="quiz" id="quiz"></section>
+  <div class="actions" id="actions"></div>
+</main>
+
+<script>
+/* ===== 题库 =====
+   每题：id / tag / ask（中文说明）/ stem（德语题干）/ options（含 ok 与解析 note）
+   答案索引：q1=B(1)  q2=D(3)  q3=A(0)  q4=C(2)  q5=B(1)
+*/
+var LETTERS = ['A', 'B', 'C', 'D'];
+
+var QUESTIONS = [
+  {
+    id: 'q1',
+    tag: '理解检查',
+    ask: '下面哪一句描述的是“所在位置”，所以必须用第三格？',
+    stem: 'Welcher Satz beschreibt einen Ort?',
+    options: [
+      { text: 'Wir laufen in den Park.', ok: false,
+        note: 'laufen 表示朝公园移动，回答的是 wohin?，要用第四格 den Park；句子本身没错，但它说的是方向，不是位置。' },
+      { text: 'Die Katze schläft im Körbchen.', ok: true,
+        note: 'schlafen 是静止状态，回答 wo?，所以用第三格；im = in + dem，Körbchen 是中性名词。' },
+      { text: 'Anna fährt in die Schweiz.', ok: false,
+        note: 'fahren 表示前往某地，回答 wohin?，要用第四格 die Schweiz；这是方向，不是位置。' },
+      { text: 'Ich gehe ins Büro.', ok: false,
+        note: 'gehen 表示移动，ins = in + das，是第四格；同样在说方向，不是在说“人在哪里”。' }
+    ]
+  },
+  {
+    id: 'q2',
+    tag: '理解检查',
+    ask: '问句问的是去向（wohin?），选出语法和语境都合适的一句回答。',
+    stem: '— Wohin fährt deine Familie im Sommer?<br>— ______',
+    options: [
+      { text: 'Sie fährt in dem Gebirge.', ok: false,
+        note: 'wohin? 要用第四格；in dem（= im）是第三格，只能回答 wo?，和问句的“去哪儿”对不上。' },
+      { text: 'Sie ist in den Bergen.', ok: false,
+        note: '这句本身可以成立，但它用 ist 说的是“人在山里”这个位置，答的是 wo?，不是问句要的去向；问去向要用 fahren。' },
+      { text: 'Sie fährt in der Bergen.', ok: false,
+        note: '形式本身就错：复数第三格是 den Bergen，不该用 der；而且 wohin? 需要第四格。' },
+      { text: 'Sie fährt in die Berge.', ok: true,
+        note: 'wohin? → 第四格；复数 die Berge 的第四格仍是 die Berge，动词 fahren 也与去向搭配。' }
+    ]
+  },
+  {
+    id: 'q3',
+    tag: '日常情境',
+    ask: '你在厨房问妈妈背包在哪儿，她回答的位置。选出最合适的一项。',
+    stem: '— Wo ist mein Rucksack?<br>— Der liegt ______.',
+    options: [
+      { text: 'in der Küche', ok: true,
+        note: '问的是 wo?（位置），用第三格；die Küche 是阴性名词，第三格冠词变成 der。' },
+      { text: 'in die Küche', ok: false,
+        note: '第四格表示方向，回答的是 wohin?（放进厨房）；这里问的是背包在哪儿，不是往哪儿放。' },
+      { text: 'in den Küche', ok: false,
+        note: 'Küche 是阴性单数，第三格应是 der；den 用于阳性单数第四格或复数第三格。' },
+      { text: 'in dem Küche', ok: false,
+        note: '冠词性不对：Küche 是阴性，不能用 dem（dem 用于阳性、中性）；应说 in der Küche。' }
+    ]
+  },
+  {
+    id: 'q4',
+    tag: '日常情境',
+    ask: '外面下着大雨，你和朋友决定走进咖啡馆躲雨。选出最合适的一项。',
+    stem: 'Es regnet stark. Komm, wir gehen ______!',
+    options: [
+      { text: 'in dem Café', ok: false,
+        note: '第三格说的是“已经在咖啡馆里面”，与“走进去”的方向义不符；而且 in dem 习惯上缩写成 im。' },
+      { text: 'in der Café', ok: false,
+        note: 'Café 是中性名词，第三格应是 dem；der 用于阴性名词，这里格和性都不对。' },
+      { text: 'ins Café', ok: true,
+        note: 'gehen 表示移动方向（wohin?）→ 第四格；in + das = ins，正好表达“走进咖啡馆”。' },
+      { text: 'im Café', ok: false,
+        note: 'im = in + dem，是第三格，表示人已经在咖啡馆里；不能用来表达“进去”这个动作。' }
+    ]
+  },
+  {
+    id: 'q5',
+    tag: '迁移新场景',
+    ask: '新场景：博物馆（das Museum）。第一个空说“昨天在哪儿”，第二个空说“明天去哪儿”。',
+    stem: 'Gestern war ich ______, morgen gehe ich wieder ______.',
+    options: [
+      { text: 'ins Museum / im Museum', ok: false,
+        note: '两个空的顺序反了：war 说的是过去的位置，要第三格 im Museum；gehen 说的是明天的方向，要第四格 ins Museum。' },
+      { text: 'im Museum / ins Museum', ok: true,
+        note: 'war → wo? → 第三格 im Museum（in + dem）；gehe → wohin? → 第四格 ins Museum（in + das）。两个空各按自己的动词判断，与 Museum 的词性无关。' },
+      { text: 'im Museum / im Museum', ok: false,
+        note: '第一个空对；第二个空 im 表示“已经在里面”，与“明天再去一次”的方向义冲突，应为 ins Museum。' },
+      { text: 'ins Museum / ins Museum', ok: false,
+        note: '第二个空对；第一个空错：war 表示过去所处的位置，要用第三格 im Museum。' }
+    ]
+  }
+];
+
+/* ===== 状态 ===== */
+var state = {
+  round: QUESTIONS.slice(),
+  answers: {},
+  submitted: false,
+  score: 0,
+  mode: 'all'
+};
+
+/* ===== 工具 ===== */
+function el(id) { return document.getElementById(id); }
+
+function toast(msg) {
+  var t = el('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.className = 'toast';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(function () { t.classList.remove('show'); }, 2800);
+}
+
+function updateProgress() {
+  var total = state.round.length;
+  var answered = 0;
+  for (var i = 0; i < state.round.length; i++) {
+    if (state.answers[state.round[i].id] !== undefined) answered++;
+  }
+  el('counter').textContent = '已答 ' + answered + ' / ' + total;
+  el('fill').style.width = (total ? (answered / total) * 100 : 0) + '%';
+}
+
+/* ===== 渲染单题 ===== */
+function cardHTML(q, index) {
+  var picked = state.answers[q.id];
+  var revealed = state.submitted;
+  var correctIdx = -1;
+  for (var c = 0; c < q.options.length; c++) {
+    if (q.options[c].ok) { correctIdx = c; break; }
+  }
+  var isRight = revealed && picked === correctIdx;
+
+  var pillText = '未答';
+  var pillCls = 'pill';
+  if (revealed) {
+    pillText = isRight ? '答对' : '答错';
+    pillCls = isRight ? 'pill pill-ok' : 'pill pill-bad';
+  } else if (picked !== undefined) {
+    pillText = '已答';
+    pillCls = 'pill pill-done';
+  }
+
+  var optsHTML = '';
+  for (var i = 0; i < q.options.length; i++) {
+    var o = q.options[i];
+    var cls = 'opt';
+    if (revealed) {
+      if (o.ok) cls += ' is-correct';
+      if (!o.ok && i === picked) cls += ' is-wrong';
+      if (i === picked) cls += ' is-picked';
+    } else if (i === picked) {
+      cls += ' is-picked';
+    }
+
+    var mark = '';
+    if (revealed) {
+      if (o.ok && i === picked) {
+        mark = '<span class="mk mk-ok">✓</span><span class="ml">你的选择 · 正确答案</span>';
+      } else if (o.ok) {
+        mark = '<span class="mk mk-ok">✓</span><span class="ml">正确答案</span>';
+      } else if (i === picked) {
+        mark = '<span class="mk mk-bad">✗</span><span class="ml">你的选择</span>';
+      }
+    }
+
+    optsHTML += '<button type="button" class="' + cls + '" data-i="' + i + '" role="radio" aria-checked="' + (i === picked ? 'true' : 'false') + '">'
+      + '<span class="letter">' + LETTERS[i] + '</span>'
+      + '<span class="txt" lang="de" dir="ltr">' + o.text + '</span>'
+      + '<span class="mark">' + mark + '</span>'
+      + '</button>';
+  }
+
+  var explain = revealed ? explainHTML(q, picked, correctIdx) : '';
+
+  return '<article class="card' + (revealed ? (isRight ? ' ok' : ' bad') : '') + '" data-card="' + q.id + '">'
+    + '<div class="card-head">'
+    + '<span class="no">第 ' + (index + 1) + ' 题</span>'
+    + '<span class="tag">' + q.tag + '</span>'
+    + '<span class="' + pillCls + '">' + pillText + '</span>'
+    + '</div>'
+    + '<p class="ask">' + q.ask + '</p>'
+    + '<p class="stem" lang="de" dir="ltr">' + q.stem + '</p>'
+    + '<div class="opts" role="radiogroup">' + optsHTML + '</div>'
+    + explain
+    + '</article>';
+}
+
+function explainHTML(q, picked, correctIdx) {
+  var correct = q.options[correctIdx];
+  var yours = q.options[picked];
+  var others = '';
+  for (var i = 0; i < q.options.length; i++) {
+    if (i === correctIdx) continue;
+    var o = q.options[i];
+    others += '<span class="li"><b>' + LETTERS[i] + '.</b><span lang="de" dir="ltr"> ' + o.text + '</span> —— ' + o.note + '</span>';
+  }
+  var yoursTag = (picked === correctIdx) ? '<span> （正确）</span>' : '<span> （不正确）</span>';
+
+  return '<div class="explain">'
+    + '<div class="ex-row"><span class="k">正确答案</span>'
+    + '<span class="v"><b>' + LETTERS[correctIdx] + '.</b><span lang="de" dir="ltr"> ' + correct.text + '</span></span></div>'
+    + '<div class="ex-row"><span class="k">你的选择</span>'
+    + '<span class="v"><b>' + LETTERS[picked] + '.</b><span lang="de" dir="ltr"> ' + yours.text + '</span>' + yoursTag + '</span></div>'
+    + '<div class="ex-row"><span class="k">正确依据</span>'
+    + '<span class="v"><span>' + correct.note + '</span></span></div>'
+    + '<div class="ex-row"><span class="k">其余选项</span>'
+    + '<span class="v list">' + others + '</span></div>'
+    + '</div>';
+}
+
+/* ===== 整页渲染 ===== */
+function renderQuiz() {
+  var html = '';
+  for (var i = 0; i < state.round.length; i++) {
+    html += cardHTML(state.round[i], i);
+  }
+  el('quiz').innerHTML = html;
+
+  var buttons = el('quiz').querySelectorAll('.opt');
+  for (var b = 0; b < buttons.length; b++) {
+    buttons[b].addEventListener('click', function () {
+      if (state.submitted) return;
+      var card = this.closest('.card');
+      if (!card) return;
+      selectOption(card.getAttribute('data-card'), Number(this.getAttribute('data-i')));
+    });
+  }
+
+  renderActions();
+  updateProgress();
+}
+
+function selectOption(qid, index) {
+  if (state.submitted) return;
+  state.answers[qid] = index;
+
+  var card = document.querySelector('[data-card="' + qid + '"]');
+  if (!card) return;
+  card.classList.remove('missing');
+
+  var opts = card.querySelectorAll('.opt');
+  for (var i = 0; i < opts.length; i++) {
+    var on = (i === index);
+    opts[i].classList.toggle('is-picked', on);
+    opts[i].setAttribute('aria-checked', on ? 'true' : 'false');
+  }
+
+  var pill = card.querySelector('.pill');
+  if (pill) {
+    pill.textContent = '已答';
+    pill.className = 'pill pill-done';
+  }
+
+  updateProgress();
+}
+
+/* ===== 交卷 / 结果 / 重练 ===== */
+function submit() {
+  if (state.submitted) return;
+
+  var missing = [];
+  for (var i = 0; i < state.round.length; i++) {
+    if (state.answers[state.round[i].id] === undefined) missing.push({ q: state.round[i], no: i + 1 });
+  }
+
+  if (missing.length > 0) {
+    for (var m = 0; m < missing.length; m++) {
+      var card = document.querySelector('[data-card="' + missing[m].q.id + '"]');
+      if (card) card.classList.add('missing');
+    }
+    var nums = [];
+    for (var n = 0; n < missing.length; n++) nums.push('第 ' + missing[n].no + ' 题');
+    toast(nums.join('、') + ' 还没有作答，已定位到第一道漏答的题');
+    var first = document.querySelector('[data-card="' + missing[0].q.id + '"]');
+    if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  state.submitted = true;
+  var score = 0;
+  for (var s = 0; s < state.round.length; s++) {
+    var q = state.round[s];
+    if (q.options[state.answers[q.id]].ok) score++;
+  }
+  state.score = score;
+
+  renderQuiz();
+
+  var acts = el('actions');
+  if (acts) acts.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function renderActions() {
+  var box = el('actions');
+  var total = state.round.length;
+
+  if (!state.submitted) {
+    box.innerHTML = '<button type="button" class="btn primary" id="btnSubmit">交卷</button>'
+      + '<p class="fineprint">共 ' + total + ' 题，每题 1 分；交卷前可以随时改选答案。</p>';
+    el('btnSubmit').addEventListener('click', submit);
+    return;
+  }
+
+  var wrong = total - state.score;
+  var verdict = (wrong === 0)
+    ? '全对。位置用第三格（wo?），方向用第四格（wohin?），判断已经稳了。'
+    : '还有 ' + wrong + ' 题没分清“位置”和“方向”，先把错题再练一遍。';
+
+  var html = '<div class="result' + (wrong === 0 ? ' perfect' : '') + '">'
+    + '<p class="scoreline"><span class="big">' + state.score + '</span><span class="of">/ ' + total + '</span></p>'
+    + '<p class="verdict">' + verdict + '</p>'
+    + '</div>';
+
+  if (wrong > 0) {
+    html += '<button type="button" class="btn primary" id="btnWrong">只练错题（' + wrong + ' 题）</button>';
+  }
+  html += '<button type="button" class="btn ghost" id="btnAll">全部重做</button>';
+
+  box.innerHTML = html;
+
+  if (wrong > 0) el('btnWrong').addEventListener('click', redoWrong);
+  el('btnAll').addEventListener('click', redoAll);
+}
+
+function redoWrong() {
+  var wrongItems = [];
+  for (var i = 0; i < state.round.length; i++) {
+    var q = state.round[i];
+    if (!q.options[state.answers[q.id]].ok) wrongItems.push(q);
+  }
+  if (wrongItems.length === 0) return;
+  state.round = wrongItems;
+  resetRound('wrong');
+}
+
+function redoAll() {
+  state.round = QUESTIONS.slice();
+  resetRound('all');
+}
+
+function resetRound(mode) {
+  state.answers = {};
+  state.submitted = false;
+  state.score = 0;
+  state.mode = mode;
+  renderQuiz();
+
+  var quiz = el('quiz');
+  if (quiz) quiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  toast(mode === 'wrong'
+    ? '旧答案与旧解析已清除，本轮只练 ' + state.round.length + ' 道错题'
+    : '旧答案与旧解析已清除，开始全部重做');
+}
+
+/* ===== 启动 ===== */
+renderQuiz();
+</script>
+</body>
+</html>
